@@ -1,0 +1,5 @@
+handoff/firmware_v14.1.2/** -text
+handoff/firmware_v14.1.7/** -text
+handoff/vision_support/** -text
+handoff/SHA256SUMS -text
+handoff/V14-project.md -text

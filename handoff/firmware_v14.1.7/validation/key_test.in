@@ -1,0 +1,29 @@
+#define taskENTER_CRITICAL()
+#define taskEXIT_CRITICAL()
+#define ZONE2_IDLE 0
+static unsigned selected=1,zero_ok=1,s_start_request,g_boot_app_init_done=1,g_zone2_phase,s_zone_locked;
+static unsigned v9_head,v9_tail;
+static struct {unsigned key_ms;} g_zone2_mission_trace;
+unsigned RadarZoneSwitch_Lock(void){return selected;}
+void RadarZoneSwitch_Unlock(void){}
+unsigned App_HeadingStartZero(unsigned tick){return zero_ok;}
+unsigned now_ms(void){return 100;}
+/* INSERT */
+static void clear_map(void){
+ v9_revision=v9_committed=v9_locked=v9_count=v9_head=v9_tail=v9_input_seen=v9_pc_ready=v9_ready=s_start_request=0;
+ selected=1;zero_ok=1;
+}
+static void key_checks(void){
+ clear_map();selected=0;AppZone2_RequestStart();assert(!s_start_request);
+ clear_map();zero_ok=0;AppZone2_RequestStart();assert(!s_start_request&&!v9_revision);
+ clear_map();v9_head=1;AppZone2_RequestStart();assert(!s_start_request);
+ clear_map();v9_count=1;AppZone2_RequestStart();assert(!s_start_request);
+ clear_map();v9_input_seen=1;AppZone2_RequestStart();assert(!s_start_request);
+ clear_map();v9_pc_ready=1;AppZone2_RequestStart();assert(!s_start_request);
+ clear_map();v9_revision=2;v9_committed=8;v9_zone=1;
+ AppZone2_RequestStart();assert(!s_start_request&&v9_committed==8);
+ v9_ready=1;AppZone2_RequestStart();assert(s_start_request&&v9_committed==8&&v9_revision==2);
+ AppZone2_RequestStart();assert(v9_revision==2);
+ clear_map();v9_revision=1;v9_ready=1;v9_zone=2;AppZone2_RequestStart();assert(!s_start_request);
+ puts("PASS key, wrong zone, heading, input pending, partial edit, existing map, repeat");
+}
